@@ -26,7 +26,7 @@ export type Route =
   | { name: 'forest' }
   | { name: 'profile' }
   | { name: 'session'; mode: 'learn' | 'review'; level?: CEFR; category?: string; favorites?: boolean; direction?: 'en-tr' | 'tr-en' }
-  | { name: 'quizRun'; kind: QuizKind; level?: CEFR }
+  | { name: 'quizRun'; kind: QuizKind; level?: CEFR; category?: string }
   | { name: 'words'; level?: CEFR; category?: string; favorites?: boolean }
   | { name: 'stats' }
   | { name: 'achievements' };

@@ -288,4 +288,4 @@ function parseTop1000(): Pack[] {
 
 export const PACKS: Pack[] = [...RAW_PACKS.map(parsePack), ...parseTop1000()];
 export const BUILTIN_WORDS: Word[] = PACKS.flatMap((p) => p.words);
-export const LEVELS: CEFR[] = ['A1', 'A2', 'B1', 'B2', 'C1', 'TOP'];
+export const LEVELS: CEFR[] = ['MY', 'A1', 'A2', 'B1', 'B2', 'C1', 'TOP'];

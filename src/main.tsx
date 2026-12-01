@@ -20,7 +20,7 @@ function Screen() {
     case 'forest': return <Forest />;
     case 'profile': return <Profile />;
     case 'session': return <Session route={route} />;
-    case 'quizRun': return <QuizRun kind={route.kind} level={route.level} />;
+    case 'quizRun': return <QuizRun kind={route.kind} level={route.level} category={route.category} />;
     case 'words': return <Words level={route.level} category={route.category} favorites={route.favorites} />;
     case 'stats': return <Stats />;
     case 'achievements': return <Achievements />;

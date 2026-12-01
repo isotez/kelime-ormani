@@ -32,6 +32,8 @@ export interface AppState {
   progress: Record<string, WordProgress>;
   favorites: string[];
   customWords: Word[];
+  /** The user's own decks. Their words live in customWords with level 'MY' and category = deck name. */
+  decks: UserDeck[];
   streak: { count: number; best: number; lastDay: string | null; freezes: number; rewarded: number[] };
   days: Record<string, DayStats>;
   totals: { quizzes: number; perfect: number; answers: number; correct: number };
@@ -40,6 +42,8 @@ export interface AppState {
   settings: { sound: boolean; autoplay: boolean };
   events: GameEvent[];
 }
+
+export interface UserDeck { name: string; emoji: string; createdAt: number }
 
 export const initialState = (): AppState => ({
   version: 1,
@@ -51,6 +55,7 @@ export const initialState = (): AppState => ({
   progress: {},
   favorites: [],
   customWords: [],
+  decks: [],
   streak: { count: 0, best: 0, lastDay: null, freezes: 0, rewarded: [] },
   days: {},
   totals: { quizzes: 0, perfect: 0, answers: 0, correct: 0 },
@@ -272,6 +277,67 @@ export const deleteCustomWord = (s: AppState, id: string): AppState =>
     d.progress = rest;
     d.favorites = d.favorites.filter((f) => f !== id);
   });
+
+// ─── User decks ───────────────────────────────────────────────────────────
+export const MY_LEVEL = 'MY' as const;
+
+/**
+ * Reads pasted word lists, one pair per line: "apple - elma", "apple = elma",
+ * "apple: elma", "apple;elma", "apple, elma" or tab-separated (spreadsheet copy).
+ */
+export function parseWordList(text: string): { en: string; tr: string }[] {
+  const out: { en: string; tr: string }[] = [];
+  const seen = new Set<string>();
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.replace(/^\s*\d+[.)]\s*/, '').trim(); // drop "1." / "2)" numbering
+    if (!line) continue;
+    const m = line.match(/^(.+?)\s*(?:\t|=|:|;|\s[-–—]\s|,)\s*(.+)$/);
+    if (!m) continue;
+    const en = m[1].trim(), tr = m[2].trim();
+    if (!en || !tr || seen.has(en.toLowerCase())) continue;
+    seen.add(en.toLowerCase());
+    out.push({ en, tr });
+  }
+  return out;
+}
+
+function deckWord(deck: string, en: string, tr: string, i: number): Word {
+  return {
+    id: `custom-${Date.now()}-${i}`, en, tr, pos: /m[ae]k$/.test(tr) ? 'verb' : 'other',
+    phonetic: '', example: '', exampleTr: '', emoji: '', level: MY_LEVEL, category: deck, custom: true,
+  };
+}
+
+export function createDeck(s: AppState, name: string, emoji: string, pairs: { en: string; tr: string }[]): AppState {
+  const n = name.trim();
+  if (!n || s.decks.some((d) => d.name.toLowerCase() === n.toLowerCase())) return s;
+  return produce(s, (d) => {
+    d.decks = [...d.decks, { name: n, emoji: emoji || '📒', createdAt: Date.now() }];
+    d.customWords = [...d.customWords, ...pairs.map((p, i) => deckWord(n, p.en, p.tr, i))];
+    checkAchievements(d);
+  });
+}
+
+/** Adds words to an existing deck, skipping ones already in it. */
+export function addToDeck(s: AppState, deck: string, pairs: { en: string; tr: string }[]): AppState {
+  const have = new Set(s.customWords.filter((w) => w.category === deck).map((w) => w.en.toLowerCase()));
+  const fresh = pairs.filter((p) => !have.has(p.en.toLowerCase()));
+  if (!fresh.length) return s;
+  return produce(s, (d) => {
+    d.customWords = [...d.customWords, ...fresh.map((p, i) => deckWord(deck, p.en, p.tr, i))];
+    checkAchievements(d);
+  });
+}
+
+export function deleteDeck(s: AppState, deck: string): AppState {
+  const ids = new Set(s.customWords.filter((w) => w.level === MY_LEVEL && w.category === deck).map((w) => w.id));
+  return produce(s, (d) => {
+    d.decks = d.decks.filter((x) => x.name !== deck);
+    d.customWords = d.customWords.filter((w) => !ids.has(w.id));
+    d.progress = Object.fromEntries(Object.entries(d.progress).filter(([id]) => !ids.has(id)));
+    d.favorites = d.favorites.filter((f) => !ids.has(f));
+  });
+}
 
 export function plantSeed(s: AppState, species: SpeciesId): AppState {
   if ((s.forest.seeds[species] ?? 0) <= 0) return s;

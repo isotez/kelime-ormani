@@ -49,7 +49,7 @@ export function QuizHub() {
         <div className="chips" style={{ marginTop: 14 }}>
           <button className={`chip ${!lv ? 'on' : ''}`} onClick={() => setLv(undefined)}>Tüm kelimeler</button>
           {LEVELS.map((l) => (
-            <button key={l} className={`chip ${lv === l ? 'on' : ''}`} onClick={() => setLv(l)}><span className="dot" style={{ background: LEVEL_INFO[l].color }} />{l === 'TOP' ? LEVEL_INFO[l].name : l}</button>
+            <button key={l} className={`chip ${lv === l ? 'on' : ''}`} onClick={() => setLv(l)}><span className="dot" style={{ background: LEVEL_INFO[l].color }} />{l === 'TOP' || l === 'MY' ? LEVEL_INFO[l].name : l}</button>
           ))}
         </div>
         <div className="stack" style={{ marginTop: 8 }}>
@@ -72,11 +72,11 @@ const SPEED_SECONDS = 8;
 
 interface Result { word: Word; ok: boolean }
 
-export function QuizRun({ kind, level }: { kind: QuizKind; level?: CEFR }) {
+export function QuizRun({ kind, level, category }: { kind: QuizKind; level?: CEFR; category?: string }) {
   const { state, update, back, go } = useStore();
   const [runId, setRunId] = useState(0);
   const words = useMemo(() => allWords(state), []); // eslint-disable-line react-hooks/exhaustive-deps
-  const targets = useMemo(() => quizPool(words, state.progress, N, { level }), [runId]); // eslint-disable-line react-hooks/exhaustive-deps
+  const targets = useMemo(() => quizPool(words, state.progress, N, { level, category }), [runId]); // eslint-disable-line react-hooks/exhaustive-deps
   const [results, setResults] = useState<Result[] | null>(null);
   const startXp = useRef(state.xp);
 

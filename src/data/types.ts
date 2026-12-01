@@ -1,5 +1,5 @@
-/** A CEFR level, or 'TOP' for the separate "1000 Kelime" deck. */
-export type CEFR = 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'TOP';
+/** A CEFR level, 'TOP' for the "1000 Kelime" deck, or 'MY' for the user's own decks. */
+export type CEFR = 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'TOP' | 'MY';
 
 /** 'other' = word type unknown (imported decks); the UI hides its label. */
 export type POS = 'noun' | 'verb' | 'adjective' | 'adverb' | 'preposition' | 'pronoun' | 'phrase' | 'other';
@@ -44,6 +44,7 @@ export const LEVEL_INFO: Record<CEFR, { name: string; color: string; short: stri
   B2: { name: 'Orta Üstü', color: '#ef7d57', short: 'B2' },
   C1: { name: 'İleri', color: '#9b6bd3', short: 'C1' },
   TOP: { name: '1000 Kelime', color: '#1f9e8f', short: '1000' },
+  MY: { name: 'Destelerim', color: '#e0673a', short: 'Deste' },
 };
 
 /** "isim · A1" style tag; skips the parts a word doesn't have. */
