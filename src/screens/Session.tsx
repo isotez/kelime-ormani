@@ -3,7 +3,7 @@ import { useStore, type Route } from '../lib/store';
 import { allWords, answerWord, toggleFavorite } from '../lib/engine';
 import { buildLearnSession, buildReviewSession } from '../lib/session';
 import { formatDue, schedule, statusOf, STATUS_COLOR, STATUS_LABEL, type Grade } from '../lib/srs';
-import { POS_LABEL, type Word } from '../data/types';
+import { POS_LABEL, wordTag, type Word } from '../data/types';
 import { sfx, speak } from '../lib/audio';
 import { Bar, burst, floatXp, highlight } from '../components/ui';
 import { IconFlip, IconHeart, IconSpeaker, IconX } from '../components/Icons';
@@ -26,7 +26,7 @@ const SCENES: Record<string, [string, string, string, string, string]> = {
   'Okul ve İş': ['#fff0c4', '#fffbec', '#e8c25a', '#f3dc95', '#ffffff'],
 };
 function sceneFor(category: string): React.CSSProperties {
-  const s = SCENES[category] ?? ['#d4f0ff', '#ecf9e2', '#b6df93', '#cfeab6', '#fff6c9'];
+  const s = SCENES[category] ?? (category.startsWith('Bölüm') ? ['#cdf1ec', '#f2fbf8', '#1f9e8f', '#8fd3c9', '#fff6c9'] : ['#d4f0ff', '#ecf9e2', '#b6df93', '#cfeab6', '#fff6c9']);
   return { ['--sky1' as string]: s[0], ['--sky2' as string]: s[1], ['--hill' as string]: s[2], ['--hill2' as string]: s[3], ['--sun' as string]: s[4] };
 }
 
@@ -168,14 +168,15 @@ export function Session({ route }: { route: SessionRoute }) {
                 <path d="M0 30 Q60 6 130 26 T260 18 T340 24 V58 H0Z" fill="var(--hill2)" />
                 <path d="M0 44 Q90 20 180 38 T340 34 V58 H0Z" fill="var(--hill)" />
               </svg>
-              <i className="shadow" /><span>{word.emoji}</span>
+              <i className="shadow" />
+              {word.emoji ? <span>{word.emoji}</span> : <span className="letter">{word.en.charAt(0).toUpperCase()}</span>}
             </div>
             <button className="icon-btn" style={{ position: 'absolute', top: 10, right: 10, color: fav ? '#ef6b5b' : '#fff', zIndex: 2 }}
               onClick={(e) => { e.stopPropagation(); update((s) => toggleFavorite(s, word.id)); sfx('tap'); }} aria-label="Favori">
               <IconHeart filled={fav} size={26} />
             </button>
             <div className="stack center" style={{ padding: '18px 16px 0', alignItems: 'center', gap: 10, flex: 1 }}>
-              <span className="badge" style={{ background: 'var(--cream-2)', color: 'var(--ink-2)' }}>{POS_LABEL[word.pos]} · {word.level}</span>
+              <span className="badge" style={{ background: 'var(--cream-2)', color: 'var(--ink-2)' }}>{wordTag(word)}</span>
               <div className="word-big">{front ? word.en : word.tr}</div>
               {front && (
                 <div className="phon">{word.phonetic}
@@ -188,16 +189,16 @@ export function Session({ route }: { route: SessionRoute }) {
           </div>
           {/* BACK */}
           <div className="face back">
-            <div className="stack center" style={{ padding: '30px 18px 0', alignItems: 'center', gap: 10, flex: 1 }}>
+            <div className="stack center" style={{ padding: '30px 18px 0', alignItems: 'center', gap: 10, flex: 1, justifyContent: word.example ? undefined : 'center' }}>
               <button className="speaker big" onClick={(e) => { e.stopPropagation(); say(word.en); }} aria-label="Dinle"><IconSpeaker size={28} /></button>
               <div className="word-big" style={{ color: 'var(--green-deep)' }}>{front ? word.tr : word.en}</div>
-              <div className="muted bold">{front ? `${word.en} · ${POS_LABEL[word.pos]}` : `${word.phonetic} · ${POS_LABEL[word.pos]}`}</div>
+              <div className="muted bold">{[front ? word.en : word.phonetic, POS_LABEL[word.pos]].filter(Boolean).join(' · ')}</div>
             </div>
-            <div className="example-box">
+            {word.example && <div className="example-box">
               <div className="tiny muted bold" style={{ marginBottom: 4 }}>Örnek Cümle</div>
               <div onClick={(e) => { e.stopPropagation(); say(word.example); }} style={{ cursor: 'pointer' }}>{highlight(word.example, word.en)} 🔊</div>
               <div className="small muted" style={{ marginTop: 4, fontWeight: 600 }}>{word.exampleTr}</div>
-            </div>
+            </div>}
           </div>
         </div></div>
       </div>

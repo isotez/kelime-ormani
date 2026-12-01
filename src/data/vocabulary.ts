@@ -1,4 +1,5 @@
 import type { CEFR, Pack, POS, Word } from './types';
+import { TOP1000_RAW } from './top1000';
 
 /**
  * Vocabulary is authored as compact pipe-separated lines so new packs are easy to add:
@@ -265,6 +266,26 @@ function parsePack(raw: RawPack): Pack {
   return { level: raw.level, category: raw.category, emoji: raw.emoji, words };
 }
 
-export const PACKS: Pack[] = RAW_PACKS.map(parsePack);
+/**
+ * The "1000 Kelime" deck: 50 lessons of 20 words, grouped into 10 parts of 5 lessons
+ * so the pack grid stays short. Turkish verbs ending in -mek/-mak are tagged as verbs;
+ * other word types are unknown in the source and stay unlabelled.
+ */
+function parseTop1000(): Pack[] {
+  const parts = new Map<number, Word[]>();
+  for (const line of TOP1000_RAW.trim().split('\n')) {
+    const [rank, lesson, en, tr] = line.split('|');
+    const part = Math.ceil(Number(lesson) / 5);
+    const list = parts.get(part) ?? parts.set(part, []).get(part)!;
+    list.push({
+      id: `TOP-${rank}`, en, tr, pos: /m[ae]k$/.test(tr) ? 'verb' : 'other',
+      phonetic: '', example: '', exampleTr: '', emoji: '', level: 'TOP',
+      category: `Bölüm ${part} · Ders ${part * 5 - 4}–${part * 5}`,
+    });
+  }
+  return [...parts.values()].map((words) => ({ level: 'TOP' as CEFR, category: words[0].category, emoji: '📚', words }));
+}
+
+export const PACKS: Pack[] = [...RAW_PACKS.map(parsePack), ...parseTop1000()];
 export const BUILTIN_WORDS: Word[] = PACKS.flatMap((p) => p.words);
-export const LEVELS: CEFR[] = ['A1', 'A2', 'B1', 'B2', 'C1'];
+export const LEVELS: CEFR[] = ['A1', 'A2', 'B1', 'B2', 'C1', 'TOP'];

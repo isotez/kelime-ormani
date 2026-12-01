@@ -1,6 +1,8 @@
-export type CEFR = 'A1' | 'A2' | 'B1' | 'B2' | 'C1';
+/** A CEFR level, or 'TOP' for the separate "1000 Kelime" deck. */
+export type CEFR = 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'TOP';
 
-export type POS = 'noun' | 'verb' | 'adjective' | 'adverb' | 'preposition' | 'pronoun' | 'phrase';
+/** 'other' = word type unknown (imported decks); the UI hides its label. */
+export type POS = 'noun' | 'verb' | 'adjective' | 'adverb' | 'preposition' | 'pronoun' | 'phrase' | 'other';
 
 export interface Word {
   id: string;
@@ -31,12 +33,19 @@ export const POS_LABEL: Record<POS, string> = {
   preposition: 'edat',
   pronoun: 'zamir',
   phrase: 'kalıp',
+  other: '',
 };
 
-export const LEVEL_INFO: Record<CEFR, { name: string; color: string }> = {
-  A1: { name: 'Başlangıç', color: '#58b847' },
-  A2: { name: 'Temel', color: '#3fa7d6' },
-  B1: { name: 'Orta', color: '#f2a93b' },
-  B2: { name: 'Orta Üstü', color: '#ef7d57' },
-  C1: { name: 'İleri', color: '#9b6bd3' },
+/** `short` is what badges show; the "1000 Kelime" deck isn't a CEFR level so it gets its own. */
+export const LEVEL_INFO: Record<CEFR, { name: string; color: string; short: string }> = {
+  A1: { name: 'Başlangıç', color: '#58b847', short: 'A1' },
+  A2: { name: 'Temel', color: '#3fa7d6', short: 'A2' },
+  B1: { name: 'Orta', color: '#f2a93b', short: 'B1' },
+  B2: { name: 'Orta Üstü', color: '#ef7d57', short: 'B2' },
+  C1: { name: 'İleri', color: '#9b6bd3', short: 'C1' },
+  TOP: { name: '1000 Kelime', color: '#1f9e8f', short: '1000' },
 };
+
+/** "isim · A1" style tag; skips the parts a word doesn't have. */
+export const wordTag = (w: { pos: POS; level: CEFR }) =>
+  [POS_LABEL[w.pos], LEVEL_INFO[w.level].short].filter(Boolean).join(' · ');

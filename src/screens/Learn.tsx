@@ -7,6 +7,7 @@ import { statusOf, STATUS_COLOR, STATUS_LABEL, formatDue, type WordStatus } from
 import { Bar, Header, Sheet, TopBar, burst, highlight } from '../components/ui';
 import { IconHeart, IconPlus, IconSearch, IconSpeaker, IconTrash } from '../components/Icons';
 import { speak, sfx } from '../lib/audio';
+import { ICards, IRepeat, ITarget } from '../components/GameIcons';
 
 export const CUSTOM_CATEGORY = 'Kelimelerim';
 
@@ -48,14 +49,14 @@ export function Learn() {
         <div className="chips" style={{ marginTop: 14 }}>
           {LEVELS.map((lv) => (
             <button key={lv} className={`chip ${sel === lv ? 'on' : ''}`} onClick={() => { setSel(lv); sfx('tap'); }}>
-              <span className="dot" style={{ background: LEVEL_INFO[lv].color }} />{lv} · {LEVEL_INFO[lv].name}
+              <span className="dot" style={{ background: LEVEL_INFO[lv].color }} />{lv === 'TOP' ? LEVEL_INFO[lv].name : `${lv} · ${LEVEL_INFO[lv].name}`}
             </button>
           ))}
         </div>
 
         <div key={sel} className="card stack page" style={{ marginTop: 8, gap: 12 }}>
           <div className="level-card">
-            <div className="level-badge" style={{ background: LEVEL_INFO[sel].color }}>{sel}</div>
+            <div className="level-badge" style={{ background: LEVEL_INFO[sel].color, fontSize: sel === 'TOP' ? 16 : 19 }}>{LEVEL_INFO[sel].short}</div>
             <div className="grow">
               <div className="h3">{LEVEL_INFO[sel].name}</div>
               <div className="tiny muted bold">{cur.total} kelime · {cur.learned} öğrenildi · {cur.remaining} kaldı</div>
@@ -64,7 +65,7 @@ export function Learn() {
             <div className="h2" style={{ color: LEVEL_INFO[sel].color }}>{Math.round(cur.pct * 100)}%</div>
           </div>
           <div className="row">
-            <button className="btn block grow" onClick={() => go({ name: 'session', mode: 'learn', level: sel })}>🃏 Kartlarla Çalış</button>
+            <button className="btn block grow" onClick={() => go({ name: 'session', mode: 'learn', level: sel })}><ICards size={24} /> Kartlarla Çalış</button>
             <button className="btn blue sm" style={{ minHeight: 54 }} onClick={() => go({ name: 'session', mode: 'learn', level: sel, direction: 'tr-en' })} title="Türkçe → İngilizce">TR→EN</button>
           </div>
         </div>
@@ -103,7 +104,7 @@ export function Learn() {
               <div key={k} className="row small bold" style={{ gap: 8 }}><span className="dot" style={{ background: STATUS_COLOR[k] }} />{STATUS_LABEL[k]}<span className="muted" style={{ marginLeft: 'auto' }}>{statusCounts[k]}</span></div>
             ))}
           </div>
-          <button className="btn yellow block" onClick={() => go({ name: 'session', mode: 'review' })}>🔁 Günlük Tekrar Oturumu</button>
+          <button className="btn yellow block" onClick={() => go({ name: 'session', mode: 'review' })}><IRepeat size={24} /> Günlük Tekrar Oturumu</button>
         </div>
       </div>
       <AddWordSheet open={adding} onClose={() => setAdding(false)} />
@@ -142,7 +143,7 @@ export function AddWordSheet({ open, onClose }: { open: boolean; onClose: () => 
           </label>
           <label className="field grow">Seviye
             <select value={f.level} onChange={(e) => setF({ ...f, level: e.target.value as CEFR })}>
-              {LEVELS.map((l) => <option key={l}>{l}</option>)}
+              {LEVELS.map((l) => <option key={l} value={l}>{l === 'TOP' ? LEVEL_INFO[l].name : l}</option>)}
             </select>
           </label>
         </div>
@@ -162,7 +163,7 @@ export function Words({ level, category, favorites }: { level?: CEFR; category?:
   const list = allWords(state).filter((w) =>
     (!level || w.level === level) && (!category || w.category === category) && (!favorites || state.favorites.includes(w.id)) &&
     (!q || w.en.toLowerCase().includes(q.toLowerCase()) || w.tr.toLowerCase().includes(q.toLowerCase())));
-  const title = favorites ? 'Favoriler' : category ?? `${level} Kelimeleri`;
+  const title = favorites ? 'Favoriler' : category ?? (level === 'TOP' ? '1000 Kelime' : `${level ?? ''} Kelimeleri`);
 
   return (
     <div className="screen">
@@ -175,8 +176,8 @@ export function Words({ level, category, favorites }: { level?: CEFR; category?:
         {list.length > 0 && (
           <div className="row">
             <button className="btn block grow sm" style={{ minHeight: 48 }}
-              onClick={() => go({ name: 'session', mode: 'learn', level, category, favorites })}>🃏 Kartlarla Çalış</button>
-            <button className="btn blue sm" style={{ minHeight: 48 }} onClick={() => go({ name: 'quizRun', kind: 'en-tr', level })}>🎯 Quiz</button>
+              onClick={() => go({ name: 'session', mode: 'learn', level, category, favorites })}><ICards size={24} /> Kartlarla Çalış</button>
+            <button className="btn blue sm" style={{ minHeight: 48 }} onClick={() => go({ name: 'quizRun', kind: 'en-tr', level })}><ITarget size={22} /> Quiz</button>
           </div>
         )}
         <div className="card" style={{ padding: '4px 14px' }}>
@@ -188,10 +189,10 @@ export function Words({ level, category, favorites }: { level?: CEFR; category?:
             return (
               <div key={w.id}>
                 <div className="word-row" onClick={() => setOpen(open === w.id ? null : w.id)} style={{ cursor: 'pointer' }}>
-                  <div className="w-emoji">{w.emoji}</div>
+                  <div className="w-emoji">{w.emoji || w.en.charAt(0).toUpperCase()}</div>
                   <div className="grow">
                     <div className="bold">{w.en} <span className="tiny muted">{w.phonetic}</span></div>
-                    <div className="small muted bold">{w.tr} · {POS_LABEL[w.pos]}</div>
+                    <div className="small muted bold">{[w.tr, POS_LABEL[w.pos]].filter(Boolean).join(' · ')}</div>
                   </div>
                   <span className="dot" title={STATUS_LABEL[st]} style={{ background: STATUS_COLOR[st] }} />
                   <button className="icon-btn" onClick={(e) => { e.stopPropagation(); speak(w.en); }} aria-label="Dinle"><IconSpeaker size={20} /></button>

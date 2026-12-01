@@ -49,7 +49,7 @@ export function QuizHub() {
         <div className="chips" style={{ marginTop: 14 }}>
           <button className={`chip ${!lv ? 'on' : ''}`} onClick={() => setLv(undefined)}>Tüm kelimeler</button>
           {LEVELS.map((l) => (
-            <button key={l} className={`chip ${lv === l ? 'on' : ''}`} onClick={() => setLv(l)}><span className="dot" style={{ background: LEVEL_INFO[l].color }} />{l}</button>
+            <button key={l} className={`chip ${lv === l ? 'on' : ''}`} onClick={() => setLv(l)}><span className="dot" style={{ background: LEVEL_INFO[l].color }} />{l === 'TOP' ? LEVEL_INFO[l].name : l}</button>
           ))}
         </div>
         <div className="stack" style={{ marginTop: 8 }}>
@@ -112,7 +112,7 @@ export function QuizRun({ kind, level }: { kind: QuizKind; level?: CEFR }) {
             <div className="bold small" style={{ padding: '8px 0' }}>Tekrar etmen gerekenler</div>
             {wrong.map((r, i) => (
               <div key={i} className="word-row">
-                <div className="w-emoji">{r.word.emoji}</div>
+                <div className="w-emoji">{r.word.emoji || r.word.en.charAt(0).toUpperCase()}</div>
                 <div className="grow"><div className="bold">{r.word.en}</div><div className="small muted bold">{r.word.tr}</div></div>
                 <button className="icon-btn" onClick={() => speak(r.word.en)}><IconSpeaker size={20} /></button>
               </div>
@@ -255,7 +255,7 @@ function ChoiceQuiz({ targets, all, record, finish, onClose, autoplay, kind }: R
             </>
           ) : (
             <>
-              <div style={{ fontSize: 54 }}>{q.word.emoji}</div>
+              {q.word.emoji && <div style={{ fontSize: 54 }}>{q.word.emoji}</div>}
               <div className="h2" style={{ fontSize: 26 }}>“{q.mode === 'tr-en' ? q.word.tr : q.word.en}”</div>
               <div className="row tiny bold muted">{POS_LABEL[q.word.pos]}
                 {q.mode === 'en-tr' && <button className="icon-btn" style={{ width: 30, height: 30 }} onClick={() => speak(q.word.en)}><IconSpeaker size={18} /></button>}
@@ -315,7 +315,7 @@ function TypingQuiz({ targets, record, finish, onClose }: RunnerProps) {
       <div key={i} className="pad stack page" style={{ gap: 16, marginTop: 6 }}>
         <span className="small bold muted">İngilizcesini yaz</span>
         <div className="card center stack" style={{ alignItems: 'center', padding: '22px 16px', gap: 6 }}>
-          <div style={{ fontSize: 54 }}>{w.emoji}</div>
+          {w.emoji && <div style={{ fontSize: 54 }}>{w.emoji}</div>}
           <div className="h2" style={{ fontSize: 26 }}>{w.tr}</div>
           <div className="tiny bold muted">{POS_LABEL[w.pos]}</div>
           <div className="small muted" style={{ marginTop: 6 }}>{w.exampleTr}</div>

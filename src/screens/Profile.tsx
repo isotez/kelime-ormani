@@ -238,7 +238,7 @@ export function Stats() {
           <div className="bold">Seviye ilerlemesi</div>
           {levels.map((l) => (
             <div key={l.level} className="row">
-              <div className="level-badge" style={{ background: LEVEL_INFO[l.level].color, width: 40, height: 40, fontSize: 14, borderRadius: 12 }}>{l.level}</div>
+              <div className="level-badge" style={{ background: LEVEL_INFO[l.level].color, width: 40, height: 40, fontSize: l.level === 'TOP' ? 11 : 14, borderRadius: 12 }}>{LEVEL_INFO[l.level].short}</div>
               <div className="grow">
                 <div className="row between small bold"><span>{LEVEL_INFO[l.level].name}</span><span className="muted">{l.learned}/{l.total} · {Math.round(l.pct * 100)}%</span></div>
                 <Bar value={l.pct} className="thin" style={{ marginTop: 6 }} />
