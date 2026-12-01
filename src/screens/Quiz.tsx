@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { IBolt, IHeadphones, IKeyboard, IPuzzle, ITrophy } from '../components/GameIcons';
 import { useStore } from '../lib/store';
 import { allWords, answerWord, completeQuiz, today, type ActivityKind } from '../lib/engine';
 import { buildChoiceQuestions, checkTyped, quizPool, shuffle, type ChoiceQuestion, type QuizKind } from '../lib/session';
@@ -10,13 +11,17 @@ import { Bar, burst, floatXp, TopBar } from '../components/ui';
 import { IconCheck, IconSpeaker, IconX } from '../components/Icons';
 import { Mascot } from '../components/Mascot';
 
-export const QUIZ_TYPES: { kind: QuizKind; title: string; desc: string; ico: string; bg: string; xp: string }[] = [
-  { kind: 'en-tr', title: 'İngilizce → Türkçe', desc: 'Kelimenin Türkçe karşılığını seç', ico: '🇬🇧', bg: 'var(--green-soft)', xp: '+60 XP' },
-  { kind: 'tr-en', title: 'Türkçe → İngilizce', desc: 'Doğru İngilizce kelimeyi bul', ico: '🇹🇷', bg: 'var(--red-soft)', xp: '+60 XP' },
-  { kind: 'listening', title: 'Dinleme', desc: 'Duyduğun kelimenin anlamını seç', ico: '🎧', bg: 'var(--blue-soft)', xp: '+60 XP' },
-  { kind: 'typing', title: 'Yazma', desc: 'Türkçesi verilen kelimeyi İngilizce yaz', ico: '⌨️', bg: '#efe6fb', xp: '+60 XP' },
-  { kind: 'matching', title: 'Eşleştirme', desc: 'Kelimeleri anlamlarıyla eşleştir', ico: '🧩', bg: 'var(--yellow-soft)', xp: '+60 XP' },
-  { kind: 'speed', title: 'Hız Turu', desc: 'Her soru için 8 saniye — hızlı ol!', ico: '⚡', bg: '#ffe6d6', xp: '+75 XP' },
+const LangPair = ({ from, to, c }: { from: string; to: string; c: string }) => (
+  <span className="lang-pair" style={{ color: c }}><b>{from}</b><i>→</i><b>{to}</b></span>
+);
+
+export const QUIZ_TYPES: { kind: QuizKind; title: string; desc: string; ico: ReactNode; bg: string; xp: string }[] = [
+  { kind: 'en-tr', title: 'İngilizce → Türkçe', desc: 'Kelimenin Türkçe karşılığını seç', ico: <LangPair from="EN" to="TR" c="var(--green-deep)" />, bg: 'var(--green-soft)', xp: '+60 XP' },
+  { kind: 'tr-en', title: 'Türkçe → İngilizce', desc: 'Doğru İngilizce kelimeyi bul', ico: <LangPair from="TR" to="EN" c="var(--red-dark)" />, bg: 'var(--red-soft)', xp: '+60 XP' },
+  { kind: 'listening', title: 'Dinleme', desc: 'Duyduğun kelimenin anlamını seç', ico: <IHeadphones size={32} />, bg: 'var(--blue-soft)', xp: '+60 XP' },
+  { kind: 'typing', title: 'Yazma', desc: 'Türkçesi verilen kelimeyi İngilizce yaz', ico: <IKeyboard size={32} />, bg: '#efe6fb', xp: '+60 XP' },
+  { kind: 'matching', title: 'Eşleştirme', desc: 'Kelimeleri anlamlarıyla eşleştir', ico: <IPuzzle size={32} />, bg: 'var(--yellow-soft)', xp: '+60 XP' },
+  { kind: 'speed', title: 'Hız Turu', desc: 'Her soru için 8 saniye, hızlı ol!', ico: <IBolt size={32} />, bg: '#ffe6d6', xp: '+75 XP' },
 ];
 
 export function QuizHub() {
@@ -35,7 +40,7 @@ export function QuizHub() {
           <Mascot size={74} mood="think" />
         </div>
         <div className="card row" style={{ gap: 14, background: 'linear-gradient(135deg, #fff7dc, #fffdf8)' }}>
-          <span style={{ fontSize: 32 }}>🏆</span>
+          <ITrophy size={38} />
           <div className="grow">
             <div className="bold">Bugün {d.quizzes} quiz tamamladın</div>
             <div className="tiny muted bold">Toplam {state.totals.quizzes} quiz · {state.totals.perfect} hatasız</div>

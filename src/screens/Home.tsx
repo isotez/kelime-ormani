@@ -8,6 +8,7 @@ import { ForestScene, Landscape } from '../components/Scenes';
 import { AnimatedNumber, Bar, burst, floatXp, Ring, TopBar } from '../components/ui';
 import { IconArrow, Leaf } from '../components/Icons';
 import { sfx } from '../lib/audio';
+import { IBook, ICards, IClock, ICrown, IFlame, IGift, IPuzzle, IRepeat, ISprout, IStar, ITarget, ITree, MISSION_ICON } from '../components/GameIcons';
 
 function greeting(name: string) {
   const h = new Date().getHours();
@@ -28,7 +29,7 @@ export function Home() {
   const nextLevel = levelStats(state).find((l) => l.remaining > 0)?.level ?? 'A1';
 
   const message =
-    d.goalClaimed ? 'Bugünkü hedefini tamamladın! Ormanın sana teşekkür ediyor 🌳'
+    d.goalClaimed ? 'Bugünkü hedefini tamamladın! Ormanın sana teşekkür ediyor.'
       : due > 0 ? `${due} kelime tekrar zamanını bekliyor. Hadi onları sulayalım!`
         : done > 0 ? `Harika gidiyorsun! Hedefe ${Math.max(0, state.dailyGoal - done)} kelime kaldı.`
           : learnedCount(state) === 0 ? 'Ben Filiz! Her öğrendiğin kelimeyle ormanımıza bir fidan dikeceğiz.'
@@ -54,14 +55,14 @@ export function Home() {
 
       <div className="pad stack" style={{ marginTop: -64, position: 'relative', zIndex: 2 }}>
         <div className="card goal-card" style={{ boxShadow: 'var(--shadow)' }}>
-          <Ring value={goalPct}>{d.goalClaimed ? '🎁' : '🌱'}</Ring>
+          <Ring value={goalPct}>{d.goalClaimed ? <IGift size={30} /> : <ISprout size={30} />}</Ring>
           <div className="grow">
             <div className="muted bold small">Günlük Hedef</div>
             <div className="h2"><AnimatedNumber value={Math.min(done, state.dailyGoal)} /> / {state.dailyGoal} <span className="small muted">kelime</span></div>
             <Bar value={goalPct} className="yellow thin" style={{ marginTop: 8 }} />
           </div>
           <div className="center" style={{ minWidth: 54 }}>
-            <div style={{ fontSize: 30 }} className={streak ? 'flame' : ''}>{streak ? '🔥' : '🪵'}</div>
+            <div className={streak ? 'flame' : ''} style={{ display: 'flex', justifyContent: 'center' }}><IFlame size={34} dim={!streak} /></div>
             <div className="tiny bold" style={{ color: streak ? 'var(--orange)' : 'var(--ink-3)' }}>{streak} gün</div>
           </div>
         </div>
@@ -71,16 +72,16 @@ export function Home() {
         </button>
         {due > 0 && (
           <button className="btn yellow block" onClick={() => go({ name: 'session', mode: 'review' })}>
-            🔁 Günlük Tekrar · {due} kelime
+            <IRepeat size={24} /> Günlük Tekrar · {due} kelime
           </button>
         )}
 
         <div className="quick-grid">
           {[
-            { ico: '🃏', label: 'Kartlar', bg: 'var(--green-soft)', on: () => go({ name: 'learn' }) },
-            { ico: '🎯', label: 'Quiz', bg: 'var(--blue-soft)', on: () => go({ name: 'quiz' }) },
-            { ico: '🧩', label: 'Eşleştir', bg: 'var(--yellow-soft)', on: () => go({ name: 'quizRun', kind: 'matching' }) },
-            { ico: '🌳', label: 'Ormanım', bg: '#e9f4e3', on: () => go({ name: 'forest' }) },
+            { ico: <ICards />, label: 'Kartlar', bg: 'var(--green-soft)', on: () => go({ name: 'learn' }) },
+            { ico: <ITarget />, label: 'Quiz', bg: 'var(--blue-soft)', on: () => go({ name: 'quiz' }) },
+            { ico: <IPuzzle />, label: 'Eşleştir', bg: 'var(--yellow-soft)', on: () => go({ name: 'quizRun', kind: 'matching' }) },
+            { ico: <ITree />, label: 'Ormanım', bg: '#e9f4e3', on: () => go({ name: 'forest' }) },
           ].map((q) => (
             <button key={q.label} className="quick" onClick={q.on}>
               <span className="q-ico" style={{ background: q.bg }}>{q.ico}</span>{q.label}
@@ -96,9 +97,10 @@ export function Home() {
             const cur = Math.min(d[m.stat] as number, m.target);
             const complete = cur >= m.target;
             const claimed = d.claimed.includes(m.id);
+            const MIcon = MISSION_ICON[m.id] ?? ISprout;
             return (
               <div key={m.id} className="mission">
-                <div className="m-ico">{m.icon}</div>
+                <div className="m-ico"><MIcon size={26} /></div>
                 <div className="grow">
                   <div className="bold small">{m.title}</div>
                   <div className="row" style={{ gap: 8, marginTop: 6 }}>
@@ -125,15 +127,17 @@ export function Home() {
 
         <div className="section-title"><h2>İlerlemen</h2><button className="link" onClick={() => go({ name: 'stats' })}>İstatistikler →</button></div>
         <div className="card stack" style={{ gap: 12 }}>
-          <div className="row between">
-            <div className="row"><span style={{ fontSize: 26 }}>⭐</span><div><div className="bold">Seviye {lv.level}</div><div className="tiny muted bold">{lv.into} / {lv.need} XP</div></div></div>
-            <div className="tiny bold muted">Toplam <AnimatedNumber value={state.xp} /> XP</div>
+          <div className="row" style={{ gap: 12 }}>
+            <div className="lv-badge"><IStar size={22} /><span>{lv.level}</span></div>
+            <div className="grow">
+              <div className="row between"><span className="bold">Seviye {lv.level}</span><span className="tiny bold muted">{lv.into} / {lv.need} XP</span></div>
+              <Bar value={lv.pct} className="thin" style={{ marginTop: 7 }} />
+            </div>
           </div>
-          <Bar value={lv.pct} />
-          <div className="stat-grid">
-            <div className="stat-box"><div style={{ fontSize: 20 }}>📗</div><div className="v"><AnimatedNumber value={learnedCount(state)} /></div><div className="l">Öğrenilen</div></div>
-            <div className="stat-box"><div style={{ fontSize: 20 }}>👑</div><div className="v"><AnimatedNumber value={masteredCount(state)} /></div><div className="l">Ustalaşılan</div></div>
-            <div className="stat-box"><div style={{ fontSize: 20 }}>⏰</div><div className="v">{due}</div><div className="l">Tekrar bekliyor</div></div>
+          <div className="mini-stats">
+            <span><IBook size={20} /><b><AnimatedNumber value={learnedCount(state)} /></b> öğrenilen</span>
+            <span><ICrown size={20} /><b>{masteredCount(state)}</b> usta</span>
+            <span><IClock size={20} /><b>{due}</b> tekrar</span>
           </div>
         </div>
 

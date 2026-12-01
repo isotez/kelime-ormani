@@ -100,7 +100,7 @@ export const SEASONS: Record<Season, { name: string; emoji: string; sky: [string
   spring: { name: 'İlkbahar', emoji: '🌸', sky: ['#bfe7ff', '#eaf8ff'], ground: ['#9ed874', '#6cbb4a'] },
   summer: { name: 'Yaz', emoji: '☀️', sky: ['#9fdcff', '#e6f7ff'], ground: ['#8acb5d', '#5aa83c'] },
   autumn: { name: 'Sonbahar', emoji: '🍂', sky: ['#ffd9a8', '#fff2df'], ground: ['#c9c463', '#a5a245'] },
-  winter: { name: 'Kış', emoji: '❄️', sky: ['#bcd8ee', '#eef6fb'], ground: ['#eaf3f2', '#c6dbd8'] },
+  winter: { name: 'Kış', emoji: '❄️', sky: ['#9fcdf2', '#fdeedd'], ground: ['#f6faf8', '#cfe3dc'] },
 };
 
 export function currentSeason(date = new Date()): Season {

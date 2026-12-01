@@ -10,6 +10,7 @@ import { TreeIcon } from '../components/TreeArt';
 import { AnimatedNumber, Bar, burst, Sheet } from '../components/ui';
 import { Leaf } from '../components/Icons';
 import { sfx } from '../lib/audio';
+import { IApple, IDrop, IFlame, IFlower, ISeed, ISprout } from '../components/GameIcons';
 
 export function Forest() {
   const { state, update, go } = useStore();
@@ -54,7 +55,7 @@ export function Forest() {
       <div className="pad stack" style={{ marginTop: -40, position: 'relative', zIndex: 2 }}>
         <div className="card" style={{ boxShadow: 'var(--shadow)' }}>
           <div className="row" style={{ gap: 12 }}>
-            <span style={{ width: 52, height: 52, borderRadius: 16, background: "var(--green-soft)", display: "grid", placeItems: "center", fontSize: 28, flex: "none" }}>🌱</span>
+            <span style={{ width: 52, height: 52, borderRadius: 16, background: "var(--green-soft)", display: "grid", placeItems: "center", flex: "none" }}><ISprout size={32} /></span>
             <div className="grow">
               <div className="bold">{full ? 'Ormanın dolu! Her yeni kelime yaprak kazandırır.' : 'Yeni ağaç için'}</div>
               {!full && <div className="small muted bold">{WORDS_PER_TREE - f.plantProgress} kelime daha öğren</div>}
@@ -73,7 +74,7 @@ export function Forest() {
           <div className="section-title" style={{ marginTop: 8 }}><h2>Tohum Kesesi</h2><span className="tiny muted bold">Serilerle kazanılır</span></div>
           {seeds.length === 0 ? (
             <div className="card row" style={{ gap: 12 }}>
-              <span style={{ fontSize: 30 }}>🫘</span>
+              <ISeed size={36} />
               <div className="small muted bold">Henüz nadir tohumun yok. 3 günlük seriye ulaşınca ilk Sakura tohumunu kazanırsın!</div>
             </div>
           ) : (
@@ -157,12 +158,12 @@ export function Forest() {
               ))}
             </div>
             {[
-              ['🌱', `Her ${WORDS_PER_TREE} yeni kelime yeni bir ağaç diker.`],
-              ['💧', 'Her tekrar ve doğru cevap, en genç ağacı sular ve büyütür.'],
-              ['🍎', 'Her 3 ustalaşılan kelime, olgun bir ağaca meyve verdirir.'],
-              ['🔥', 'Seriler nadir tohumlar kazandırır: Sakura, Akçaağaç, Altın ve Kristal.'],
-              ['🌼', 'Ne kadar çok pratik yaparsan ormanında o kadar çok çiçek ve çalı açar.'],
-            ].map(([i, t]) => <div key={t} className="row small bold" style={{ alignItems: 'flex-start' }}><span>{i}</span><span className="muted">{t}</span></div>)}
+              [<ISprout key="a" size={22} />, `Her ${WORDS_PER_TREE} yeni kelime yeni bir ağaç diker.`],
+              [<IDrop key="b" size={22} />, 'Her tekrar ve doğru cevap, en genç ağacı sular ve büyütür.'],
+              [<IApple key="c" size={22} />, 'Her 3 ustalaşılan kelime, olgun bir ağaca meyve verdirir.'],
+              [<IFlame key="d" size={22} />, 'Seriler nadir tohumlar kazandırır: Sakura, Akçaağaç, Altın ve Kristal.'],
+              [<IFlower key="e" size={22} />, 'Ne kadar çok pratik yaparsan ormanında o kadar çok çiçek ve çalı açar.'],
+            ].map(([i, t]) => <div key={String(t)} className="row small bold" style={{ alignItems: 'flex-start' }}><span>{i}</span><span className="muted">{t}</span></div>)}
           </div>
         </div>
       </div>

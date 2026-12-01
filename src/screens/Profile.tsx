@@ -12,6 +12,7 @@ import { TreeIcon } from '../components/TreeArt';
 import { AnimatedNumber, Bar, Header, Sheet, Switch, TopBar } from '../components/ui';
 import { Flame, IconGear, IconShield, Leaf } from '../components/Icons';
 import { sfx } from '../lib/audio';
+import { IBolt, IBook, ICrown, ITarget, ITree } from '../components/GameIcons';
 
 export function Profile() {
   const { state, update, go, reset } = useStore();
@@ -46,11 +47,11 @@ export function Profile() {
       <div className="pad stack" style={{ marginTop: 10 }}>
         <div className="stat-grid">
           <div className="stat-box"><Flame size={24} dim={!streak} /><div className="v"><AnimatedNumber value={streak} /></div><div className="l">Günlük seri</div></div>
-          <div className="stat-box"><span style={{ fontSize: 22 }}>⚡</span><div className="v"><AnimatedNumber value={state.xp} /></div><div className="l">Toplam XP</div></div>
-          <div className="stat-box"><span style={{ fontSize: 22 }}>📗</span><div className="v"><AnimatedNumber value={learnedCount(state)} /></div><div className="l">Öğrenilen</div></div>
-          <div className="stat-box"><span style={{ fontSize: 22 }}>👑</span><div className="v">{masteredCount(state)}</div><div className="l">Ustalaşılan</div></div>
-          <div className="stat-box"><span style={{ fontSize: 22 }}>🎯</span><div className="v">{state.totals.quizzes}</div><div className="l">Quiz</div></div>
-          <div className="stat-box"><span style={{ fontSize: 22 }}>🌳</span><div className="v">{state.forest.trees.length}</div><div className="l">Ağaç</div></div>
+          <div className="stat-box"><IBolt size={26} /><div className="v"><AnimatedNumber value={state.xp} /></div><div className="l">Toplam XP</div></div>
+          <div className="stat-box"><IBook size={26} /><div className="v"><AnimatedNumber value={learnedCount(state)} /></div><div className="l">Öğrenilen</div></div>
+          <div className="stat-box"><ICrown size={26} /><div className="v">{masteredCount(state)}</div><div className="l">Ustalaşılan</div></div>
+          <div className="stat-box"><ITarget size={26} /><div className="v">{state.totals.quizzes}</div><div className="l">Quiz</div></div>
+          <div className="stat-box"><ITree size={26} /><div className="v">{state.forest.trees.length}</div><div className="l">Ağaç</div></div>
         </div>
 
         <div className="card" style={{ background: 'linear-gradient(135deg, #fff1e4, #fffdf8)' }}>

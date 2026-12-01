@@ -1,5 +1,5 @@
 // Offline support: pages are network-first (so updates arrive), everything else cache-first.
-const CACHE = 'kelime-ormani-v1';
+const CACHE = 'kelime-ormani-v2';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {

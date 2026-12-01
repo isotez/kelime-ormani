@@ -12,6 +12,24 @@ import { XP } from '../lib/gamification';
 
 type SessionRoute = Extract<Route, { name: 'session' }>;
 
+/** Scene palette per vocabulary category: [sky top, sky bottom, near hill, far hills, sun]. */
+const SCENES: Record<string, [string, string, string, string, string]> = {
+  'Ev ve Aile': ['#ffe3cf', '#fff6ea', '#f2b98f', '#f8d2b4', '#fff0b3'],
+  'Yiyecek ve İçecek': ['#ffd9d2', '#fff3ea', '#f39d86', '#f8c4b4', '#ffe9a3'],
+  'Hayvanlar': ['#d9f1d0', '#f4fbec', '#8fcf6e', '#b6e19a', '#fff6c9'],
+  'Renkler ve Sıfatlar': ['#e6dcff', '#fbf5ff', '#b49bff', '#d4c6ff', '#ffd6ec'],
+  'Günlük Eylemler': ['#d2ecff', '#f2f9ff', '#7cc0ea', '#b3dcf5', '#fff6c9'],
+  'Şehir ve Ulaşım': ['#d8e2ef', '#f4f7fb', '#9fb3cc', '#c4d2e3', '#ffe9b0'],
+  'Zaman': ['#c9d7ff', '#fde8de', '#9aa9e8', '#c2cbf3', '#ffd98a'],
+  'Doğa': ['#cdeeff', '#eefbe6', '#6cc04a', '#a6dc84', '#fff6c9'],
+  'Vücut': ['#ffdfe6', '#fff4f2', '#f2a0b4', '#f8c8d3', '#fff0b3'],
+  'Okul ve İş': ['#fff0c4', '#fffbec', '#e8c25a', '#f3dc95', '#ffffff'],
+};
+function sceneFor(category: string): React.CSSProperties {
+  const s = SCENES[category] ?? ['#d4f0ff', '#ecf9e2', '#b6df93', '#cfeab6', '#fff6c9'];
+  return { ['--sky1' as string]: s[0], ['--sky2' as string]: s[1], ['--hill' as string]: s[2], ['--hill2' as string]: s[3], ['--sun' as string]: s[4] };
+}
+
 const GRADES: { g: Grade; label: string; ico: string; c: string; d: string }[] = [
   { g: 'again', label: 'Bilmedim', ico: '😣', c: '#ffc9bf', d: '#f0a596' },
   { g: 'hard', label: 'Zorlandım', ico: '🤔', c: '#ffe3a3', d: '#efc566' },
@@ -145,7 +163,13 @@ export function Session({ route }: { route: SessionRoute }) {
         <div key={`${word.id}-${idx}`} className="card-enter"><div className={`flash ${flipped ? 'flipped' : ''}`} onClick={flip} role="button" aria-label="Kartı çevir">
           {/* FRONT */}
           <div className="face front">
-            <div className="art"><span>{word.emoji}</span></div>
+            <div className="art" style={sceneFor(word.category)}>
+              <svg className="hills" viewBox="0 0 340 58" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M0 30 Q60 6 130 26 T260 18 T340 24 V58 H0Z" fill="var(--hill2)" />
+                <path d="M0 44 Q90 20 180 38 T340 34 V58 H0Z" fill="var(--hill)" />
+              </svg>
+              <i className="shadow" /><span>{word.emoji}</span>
+            </div>
             <button className="icon-btn" style={{ position: 'absolute', top: 10, right: 10, color: fav ? '#ef6b5b' : '#fff', zIndex: 2 }}
               onClick={(e) => { e.stopPropagation(); update((s) => toggleFavorite(s, word.id)); sfx('tap'); }} aria-label="Favori">
               <IconHeart filled={fav} size={26} />
