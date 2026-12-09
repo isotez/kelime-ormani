@@ -26,7 +26,11 @@ const SCENES: Record<string, [string, string, string, string, string]> = {
   'Okul ve İş': ['#fff0c4', '#fffbec', '#e8c25a', '#f3dc95', '#ffffff'],
 };
 function sceneFor(category: string): React.CSSProperties {
-  const s = SCENES[category] ?? (category.startsWith('Bölüm') ? ['#cdf1ec', '#f2fbf8', '#1f9e8f', '#8fd3c9', '#fff6c9'] : ['#d4f0ff', '#ecf9e2', '#b6df93', '#cfeab6', '#fff6c9']);
+  // each deck gets a stable scene picked from its name
+  const palettes = Object.values(SCENES);
+  let h = 0;
+  for (const ch of category) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const s = SCENES[category] ?? palettes[h % palettes.length];
   return { ['--sky1' as string]: s[0], ['--sky2' as string]: s[1], ['--hill' as string]: s[2], ['--hill2' as string]: s[3], ['--sun' as string]: s[4] };
 }
 

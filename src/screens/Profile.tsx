@@ -1,12 +1,11 @@
 import { useMemo, useState } from 'react';
 import { useStore } from '../lib/store';
 import {
-  achievementProgress, allWords, buyFreeze, lastDays, learnedCount, level, levelStats, liveStreak, masteredCount, setGoal, setName, setSetting,
+  achievementProgress, allWords, buyFreeze, deckStats, lastDays, learnedCount, level, liveStreak, masteredCount, setGoal, setName, setSetting,
 } from '../lib/engine';
 import { FREEZE_PRICE, GOAL_OPTIONS, STREAK_REWARDS } from '../lib/gamification';
 import { currentSeason, SPECIES, type SpeciesId } from '../lib/forest';
 import { dueQueue, statusOf, STATUS_COLOR, STATUS_LABEL, type WordStatus } from '../lib/srs';
-import { LEVEL_INFO } from '../data/types';
 import { Mascot } from '../components/Mascot';
 import { TreeIcon } from '../components/TreeArt';
 import { AnimatedNumber, Bar, Header, Sheet, Switch, TopBar } from '../components/ui';
@@ -179,7 +178,7 @@ export function Stats() {
   const week = days.slice(-7);
   const maxW = Math.max(5, ...week.map((d) => d.stats.newWords + d.stats.reviews));
   const words = allWords(state);
-  const levels = levelStats(state);
+  const levels = deckStats(state);
   const counts = useMemo(() => {
     const c: Record<WordStatus, number> = { new: 0, learning: 0, review: 0, mastered: 0, difficult: 0 };
     words.forEach((w) => { c[statusOf(state.progress[w.id])] += 1; });
@@ -235,12 +234,13 @@ export function Stats() {
         </div>
 
         <div className="card stack" style={{ gap: 12 }}>
-          <div className="bold">Seviye ilerlemesi</div>
+          <div className="bold">Deste ilerlemesi</div>
+          {levels.length === 0 && <div className="small muted bold">Henüz desten yok.</div>}
           {levels.map((l) => (
-            <div key={l.level} className="row">
-              <div className="level-badge" style={{ background: LEVEL_INFO[l.level].color, width: 40, height: 40, fontSize: l.level === 'TOP' || l.level === 'MY' ? 10 : 14, borderRadius: 12 }}>{LEVEL_INFO[l.level].short}</div>
-              <div className="grow">
-                <div className="row between small bold"><span>{LEVEL_INFO[l.level].name}</span><span className="muted">{l.learned}/{l.total} · {Math.round(l.pct * 100)}%</span></div>
+            <div key={l.name} className="row">
+              <div className="level-badge" style={{ background: 'var(--cream-2)', width: 40, height: 40, fontSize: 22, borderRadius: 12 }}>{l.emoji}</div>
+              <div className="grow" style={{ minWidth: 0 }}>
+                <div className="row between small bold"><span>{l.name}</span><span className="muted">{l.learned}/{l.total} · {Math.round(l.pct * 100)}%</span></div>
                 <Bar value={l.pct} className="thin" style={{ marginTop: 6 }} />
                 <div className="tiny muted bold" style={{ marginTop: 4 }}>{l.mastered} ustalaşıldı · {l.remaining} kaldı</div>
               </div>

@@ -3,8 +3,7 @@ import { IBolt, IHeadphones, IKeyboard, IPuzzle, ITrophy } from '../components/G
 import { useStore } from '../lib/store';
 import { allWords, answerWord, completeQuiz, today, type ActivityKind } from '../lib/engine';
 import { buildChoiceQuestions, checkTyped, quizPool, shuffle, type ChoiceQuestion, type QuizKind } from '../lib/session';
-import { LEVELS } from '../data/vocabulary';
-import { LEVEL_INFO, POS_LABEL, type CEFR, type Word } from '../data/types';
+import { POS_LABEL, type CEFR, type Word } from '../data/types';
 import { sfx, speak } from '../lib/audio';
 import { XP } from '../lib/gamification';
 import { Bar, burst, floatXp, TopBar } from '../components/ui';
@@ -26,7 +25,7 @@ export const QUIZ_TYPES: { kind: QuizKind; title: string; desc: string; ico: Rea
 
 export function QuizHub() {
   const { state, go } = useStore();
-  const [lv, setLv] = useState<CEFR | undefined>();
+  const [deck, setDeck] = useState<string | undefined>();
   const d = today(state);
   return (
     <div className="screen">
@@ -47,14 +46,14 @@ export function QuizHub() {
           </div>
         </div>
         <div className="chips" style={{ marginTop: 14 }}>
-          <button className={`chip ${!lv ? 'on' : ''}`} onClick={() => setLv(undefined)}>Tüm kelimeler</button>
-          {LEVELS.map((l) => (
-            <button key={l} className={`chip ${lv === l ? 'on' : ''}`} onClick={() => setLv(l)}><span className="dot" style={{ background: LEVEL_INFO[l].color }} />{l === 'TOP' || l === 'MY' ? LEVEL_INFO[l].name : l}</button>
+          <button className={`chip ${!deck ? 'on' : ''}`} onClick={() => setDeck(undefined)}>Tüm destelerim</button>
+          {state.decks.map((dk) => (
+            <button key={dk.name} className={`chip ${deck === dk.name ? 'on' : ''}`} onClick={() => setDeck(dk.name)}>{dk.emoji} {dk.name}</button>
           ))}
         </div>
         <div className="stack" style={{ marginTop: 8 }}>
           {QUIZ_TYPES.map((t, i) => (
-            <button key={t.kind} className="quiz-type page" style={{ animationDelay: `${i * 0.04}s` }} onClick={() => go({ name: 'quizRun', kind: t.kind, level: lv })}>
+            <button key={t.kind} className="quiz-type page" style={{ animationDelay: `${i * 0.04}s` }} onClick={() => go({ name: 'quizRun', kind: t.kind, category: deck })}>
               <span className="qt-ico" style={{ background: t.bg }}>{t.ico}</span>
               <div className="grow"><div className="h3">{t.title}</div><div className="small muted bold">{t.desc}</div></div>
               <span className="badge" style={{ background: 'var(--yellow-soft)', color: 'var(--yellow-dark)' }}>{t.xp}</span>
@@ -131,8 +130,10 @@ export function QuizRun({ kind, level, category }: { kind: QuizKind; level?: CEF
     return (
       <div className="screen no-tabs pad stack center" style={{ paddingTop: 60 }}>
         <Mascot size={140} mood="think" />
-        <h1 className="h2">Bu seviyede yeterli kelime yok</h1>
-        <button className="btn block" onClick={back}>Geri Dön</button>
+        <h1 className="h2">Quiz için en az 4 kelime gerekli</h1>
+        <p className="muted bold small">Bu destede {targets.length} kelime var. Biraz daha kelime ekleyip tekrar dene.</p>
+        <button className="btn block" onClick={() => go({ name: 'learn' })}>Destelerime Git</button>
+        <button className="btn ghost block" onClick={back}>Geri Dön</button>
       </div>
     );
   }

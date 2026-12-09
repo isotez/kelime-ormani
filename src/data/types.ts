@@ -2,7 +2,7 @@
 export type CEFR = 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'TOP' | 'MY';
 
 /** 'other' = word type unknown (imported decks); the UI hides its label. */
-export type POS = 'noun' | 'verb' | 'adjective' | 'adverb' | 'preposition' | 'pronoun' | 'phrase' | 'other';
+export type POS = 'noun' | 'verb' | 'adjective' | 'adverb' | 'preposition' | 'pronoun' | 'conjunction' | 'phrase' | 'other';
 
 export interface Word {
   id: string;
@@ -32,6 +32,7 @@ export const POS_LABEL: Record<POS, string> = {
   adverb: 'zarf',
   preposition: 'edat',
   pronoun: 'zamir',
+  conjunction: 'bağlaç',
   phrase: 'kalıp',
   other: '',
 };
@@ -47,6 +48,6 @@ export const LEVEL_INFO: Record<CEFR, { name: string; color: string; short: stri
   MY: { name: 'Destelerim', color: '#e0673a', short: 'Deste' },
 };
 
-/** "isim · A1" style tag; skips the parts a word doesn't have. */
-export const wordTag = (w: { pos: POS; level: CEFR }) =>
-  [POS_LABEL[w.pos], LEVEL_INFO[w.level].short].filter(Boolean).join(' · ');
+/** "fiil · İş İngilizcesi" style tag (word type · deck); skips the parts a word doesn't have. */
+export const wordTag = (w: { pos: POS; category: string }) =>
+  [POS_LABEL[w.pos], w.category].filter(Boolean).join(' · ');

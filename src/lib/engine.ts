@@ -2,8 +2,9 @@
  * The game engine: the whole persisted app state and pure transitions over it.
  * UI components call these through the store; nothing here touches React or storage.
  */
-import { BUILTIN_WORDS, LEVELS } from '../data/vocabulary';
+import { BUILTIN_WORDS } from '../data/vocabulary';
 import type { Word } from '../data/types';
+import type { ImportWord } from './importer';
 import { schedule, statusOf, type Grade, type WordProgress } from './srs';
 import {
   ACHIEVEMENTS, emptyDay, FREEZE_PRICE, GOAL_REWARD, levelFromXp, missionsFor, STREAK_REWARDS, XP,
@@ -89,14 +90,35 @@ export function liveStreak(s: AppState) {
   return s.streak.freezes > 0 && s.streak.lastDay === addDays(t, -2) ? s.streak.count : 0;
 }
 
-export function levelStats(s: AppState) {
+function countOf(s: AppState, list: Word[]) {
+  const learned = list.filter((w) => s.progress[w.id]).length;
+  const mastered = list.filter((w) => statusOf(s.progress[w.id]) === 'mastered').length;
+  return { total: list.length, learned, mastered, remaining: list.length - learned, pct: list.length ? learned / list.length : 0 };
+}
+
+/** Progress per deck, in the order the decks were created. */
+export function deckStats(s: AppState) {
   const words = allWords(s);
-  return LEVELS.map((lv) => {
-    const list = words.filter((w) => w.level === lv);
-    const learned = list.filter((w) => s.progress[w.id]).length;
-    const mastered = list.filter((w) => statusOf(s.progress[w.id]) === 'mastered').length;
-    return { level: lv, total: list.length, learned, mastered, remaining: list.length - learned, pct: list.length ? learned / list.length : 0 };
-  });
+  return s.decks.map((d) => ({ ...d, ...countOf(s, words.filter((w) => w.category === d.name)) }));
+}
+
+/** Totals across all decks. */
+export const overallStats = (s: AppState) => countOf(s, allWords(s));
+
+/**
+ * Brings older saves up to date: every custom word belongs to a deck (level 'MY'),
+ * every category has a deck entry, and progress/favorites for words that no longer
+ * exist (the removed built-in packs) are dropped so counts stay honest.
+ */
+export function migrate(s: AppState): AppState {
+  const customWords = s.customWords.map((w) => (w.level === MY_LEVEL ? w : { ...w, level: MY_LEVEL, category: w.category || 'Kelimelerim' }));
+  const decks = [...s.decks];
+  for (const w of customWords) {
+    if (!decks.some((d) => d.name === w.category)) decks.push({ name: w.category, emoji: '📒', createdAt: Date.now() });
+  }
+  const ids = new Set(customWords.map((w) => w.id));
+  const progress = Object.fromEntries(Object.entries(s.progress).filter(([id]) => ids.has(id)));
+  return { ...s, customWords, decks, progress, favorites: s.favorites.filter((f) => ids.has(f)) };
 }
 
 function achievementCtx(s: AppState): AchievementCtx {
@@ -111,7 +133,7 @@ function achievementCtx(s: AppState): AchievementCtx {
     fruits: fruitingIds(s.forest.trees, masteredCount(s)).size,
     favorites: s.favorites.length,
     customWords: s.customWords.length,
-    completedLevels: levelStats(s).filter((l) => l.total > 0 && l.remaining === 0).length,
+    completedLevels: deckStats(s).filter((d) => d.total > 0 && d.remaining === 0).length,
     rareTrees: s.forest.trees.filter((t) => SPECIES[t.species].rarity !== 'common').length,
   };
 }
@@ -301,30 +323,30 @@ export function parseWordList(text: string): { en: string; tr: string }[] {
   return out;
 }
 
-function deckWord(deck: string, en: string, tr: string, i: number): Word {
+function deckWord(deck: string, w: ImportWord, i: number): Word {
   return {
-    id: `custom-${Date.now()}-${i}`, en, tr, pos: /m[ae]k$/.test(tr) ? 'verb' : 'other',
-    phonetic: '', example: '', exampleTr: '', emoji: '', level: MY_LEVEL, category: deck, custom: true,
+    id: `custom-${Date.now()}-${i}`, en: w.en, tr: w.tr, pos: w.pos ?? (/m[ae]k$/.test(w.tr) ? 'verb' : 'other'),
+    phonetic: '', example: w.example ?? '', exampleTr: w.exampleTr ?? '', emoji: '', level: MY_LEVEL, category: deck, custom: true,
   };
 }
 
-export function createDeck(s: AppState, name: string, emoji: string, pairs: { en: string; tr: string }[]): AppState {
+export function createDeck(s: AppState, name: string, emoji: string, words: ImportWord[]): AppState {
   const n = name.trim();
   if (!n || s.decks.some((d) => d.name.toLowerCase() === n.toLowerCase())) return s;
   return produce(s, (d) => {
     d.decks = [...d.decks, { name: n, emoji: emoji || '📒', createdAt: Date.now() }];
-    d.customWords = [...d.customWords, ...pairs.map((p, i) => deckWord(n, p.en, p.tr, i))];
+    d.customWords = [...d.customWords, ...words.map((w, i) => deckWord(n, w, i))];
     checkAchievements(d);
   });
 }
 
 /** Adds words to an existing deck, skipping ones already in it. */
-export function addToDeck(s: AppState, deck: string, pairs: { en: string; tr: string }[]): AppState {
+export function addToDeck(s: AppState, deck: string, words: ImportWord[]): AppState {
   const have = new Set(s.customWords.filter((w) => w.category === deck).map((w) => w.en.toLowerCase()));
-  const fresh = pairs.filter((p) => !have.has(p.en.toLowerCase()));
+  const fresh = words.filter((w) => !have.has(w.en.toLowerCase()));
   if (!fresh.length) return s;
   return produce(s, (d) => {
-    d.customWords = [...d.customWords, ...fresh.map((p, i) => deckWord(deck, p.en, p.tr, i))];
+    d.customWords = [...d.customWords, ...fresh.map((w, i) => deckWord(deck, w, i))];
     checkAchievements(d);
   });
 }

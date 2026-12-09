@@ -1,5 +1,5 @@
 import { useStore } from '../lib/store';
-import { claimMission, dayKey, learnedCount, level, levelStats, liveStreak, masteredCount, today } from '../lib/engine';
+import { claimMission, dayKey, learnedCount, level, liveStreak, masteredCount, MY_LEVEL, today } from '../lib/engine';
 import { missionsFor } from '../lib/gamification';
 import { dueQueue } from '../lib/srs';
 import { currentSeason, fruitingIds } from '../lib/forest';
@@ -26,16 +26,17 @@ export function Home() {
   const lv = level(state);
   const missions = missionsFor(dayKey());
   const season = state.forest.season === 'auto' ? currentSeason() : state.forest.season;
-  const nextLevel = levelStats(state).find((l) => l.remaining > 0)?.level ?? 'A1';
+  const hasWords = state.customWords.length > 0;
 
   const message =
-    d.goalClaimed ? 'Bugünkü hedefini tamamladın! Ormanın sana teşekkür ediyor.'
-      : due > 0 ? `${due} kelime tekrar zamanını bekliyor. Hadi onları sulayalım!`
-        : done > 0 ? `Harika gidiyorsun! Hedefe ${Math.max(0, state.dailyGoal - done)} kelime kaldı.`
-          : learnedCount(state) === 0 ? 'Ben Filiz! Her öğrendiğin kelimeyle ormanımıza bir fidan dikeceğiz.'
-            : `Bugün ${state.dailyGoal} kelime ile ormanını büyütelim.`;
+    !hasWords ? 'Ben Filiz! Önce bir deste oluştur. Öğrendiğin her kelimeyle ormanımıza bir fidan dikeceğiz.'
+      : d.goalClaimed ? 'Bugünkü hedefini tamamladın! Ormanın sana teşekkür ediyor.'
+        : due > 0 ? `${due} kelime tekrar zamanını bekliyor. Hadi onları sulayalım!`
+          : done > 0 ? `Harika gidiyorsun! Hedefe ${Math.max(0, state.dailyGoal - done)} kelime kaldı.`
+            : learnedCount(state) === 0 ? 'Destelerin hazır. İlk kartını çevir, ilk fidanını dik!'
+              : `Bugün ${state.dailyGoal} kelime ile ormanını büyütelim.`;
 
-  const startLearning = () => go({ name: 'session', mode: 'learn', level: nextLevel });
+  const startLearning = () => (hasWords ? go({ name: 'session', mode: 'learn', level: MY_LEVEL }) : go({ name: 'learn' }));
 
   return (
     <div className="screen">
@@ -68,7 +69,7 @@ export function Home() {
         </div>
 
         <button className="btn block" onClick={startLearning}>
-          {learnedCount(state) === 0 ? 'Derslere Başla' : 'Öğrenmeye Devam Et'} <IconArrow size={20} />
+          {!hasWords ? 'İlk Desteni Oluştur' : learnedCount(state) === 0 ? 'Derslere Başla' : 'Öğrenmeye Devam Et'} <IconArrow size={20} />
         </button>
         {due > 0 && (
           <button className="btn yellow block" onClick={() => go({ name: 'session', mode: 'review' })}>

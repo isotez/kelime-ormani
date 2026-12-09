@@ -1,6 +1,6 @@
 /** React binding for the engine: persisted state + a tiny stack router. */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { initialState, type AppState } from './engine';
+import { initialState, migrate, type AppState } from './engine';
 import { setSoundEnabled } from './audio';
 import type { CEFR } from '../data/types';
 import type { QuizKind } from './session';
@@ -13,7 +13,7 @@ function load(): AppState {
     if (raw) {
       const parsed = JSON.parse(raw);
       const base = initialState();
-      return { ...base, ...parsed, forest: { ...base.forest, ...parsed.forest }, settings: { ...base.settings, ...parsed.settings }, events: [] };
+      return migrate({ ...base, ...parsed, forest: { ...base.forest, ...parsed.forest }, settings: { ...base.settings, ...parsed.settings }, events: [] });
     }
   } catch { /* corrupt or unavailable storage → fresh start */ }
   return initialState();
